@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<!--
+  U.S. LENDING LEDGER — demo site
+  NOTE ON DATA: every number on this page (rate strip, indicator table,
+  maturity-wall chart) is an ILLUSTRATIVE PLACEHOLDER chosen to demonstrate
+  layout and structure. None of it is live market data. Before publishing,
+  replace it with verified figures — see the Methodology section at the
+  bottom of the page for primary sources (Freddie Mac PMMS, MBA, Trepp,
+  Federal Reserve H.8 / SLOOS / Flow of Funds).
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U.S. Lending Ledger — A Field Guide to Real Estate Credit Markets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+  :root{
+    --ink:#1B2229;
+    --ink-soft:#2B3440;
+    --paper:#E9E1CC;
+    --paper-deep:#DDD2B6;
+    --paper-line: rgba(27,34,41,0.14);
+    --brass:#A87C3E;
+    --brass-light:#C9A66B;
+    --slate:#56646C;
+    --rust:#8B3A2B;
+    --verdigris:#3F6E64;
+    --max-w: 1080px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:16px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  h1,h2,h3{
+    font-family:'Spectral', serif;
+    font-weight:600;
+    margin:0;
+    color:var(--ink);
+  }
+
+  .mono{
+    font-family:'IBM Plex Mono', monospace;
+  }
+
+  .wrap{
+    max-width:var(--max-w);
+    margin:0 auto;
+    padding:0 28px;
+  }
+
+  a{ color:inherit; }
+
+  /* ---------- placeholder tag ---------- */
+  .tag-illustrative{
+    display:inline-block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--rust);
+    border:1px solid var(--rust);
+    padding:2px 7px;
+    border-radius:2px;
+    background:rgba(139,58,43,0.06);
+  }
+
+  /* ---------- header ---------- */
+  .site-header{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:var(--paper);
+    border-bottom:1px solid var(--paper-line);
+  }
+  .site-header .wrap{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding-top:18px;
+    padding-bottom:18px;
+    gap:20px;
+    flex-wrap:wrap;
+  }
+  .brandblock{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+  .brandmark{
+    font-family:'Spectral', serif;
+    font-weight:700;
+    font-size:20px;
+    letter-spacing:0.01em;
+  }
+  .brandmark .rule{
+    color:var(--brass);
+  }
+  .brandsub{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--slate);
+  }
+  .sitenav{
+    display:flex;
+    gap:26px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+  }
+  .sitenav a{
+    text-decoration:none;
+    color:var(--ink-soft);
+    border-bottom:1px solid transparent;
+    padding-bottom:3px;
+    transition:border-color .15s ease, color .15s ease;
+  }
+  .sitenav a:hover{
+    border-bottom-color:var(--brass);
+    color:var(--brass);
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    padding:64px 0 40px;
+    border-bottom:1px solid var(--paper-line);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--brass);
+    margin-bottom:18px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .eyebrow .line{
+    flex:1;
+    height:1px;
+    background:var(--paper-line);
+  }
+  .hero h1{
+    font-size:clamp(36px, 6vw, 64px);
+    line-height:1.04;
+    letter-spacing:-0.01em;
+    max-width:16ch;
+  }
+  .hero .sub{
+    margin-top:22px;
+    max-width:62ch;
+    font-size:17px;
+    color:var(--ink-soft);
+  }
+  .hero .flagrow{
+    margin-top:18px;
+  }
+
+  /* ---------- maturity wall chart ---------- */
+  .chartblock{
+    margin-top:48px;
+  }
+  .chartblock .chart-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:18px;
+    border-bottom:1px solid var(--paper-line);
+    padding-bottom:10px;
+  }
+  .chartblock .chart-title{
+    font-family:'Spectral', serif;
+    font-weight:600;
+    font-size:19px;
+  }
+  .chartblock .chart-units{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--slate);
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+  }
+  .chart-svg-wrap{
+    width:100%;
+  }
+  .legend{
+    display:flex;
+    gap:22px;
+    flex-wrap:wrap;
+    margin-top:14px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--ink-soft);
+  }
+  .legend .item{
+    display:flex;
+    align-items:center;
+    gap:7px;
+  }
+  .legend .swatch{
+    width:10px;
+    height:10px;
+    border-radius:1px;
+    display:inline-block;
+  }
+
+  .bar-seg{
+    transform:scaleY(0);
+    transform-origin:bottom;
+    animation:growbar .9s cubic-bezier(.2,.7,.25,1) forwards;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .bar-seg{ animation:none; transform:scaleY(1); }
+  }
+  @keyframes growbar{
+    to{ transform:scaleY(1); }
+  }
+
+  /* ---------- rate ticker strip ---------- */
+  .ticker{
+    background:var(--ink);
+    color:var(--paper);
+    padding:22px 0;
+  }
+  .ticker .wrap{
+    display:flex;
+    flex-wrap:wrap;
+    gap:34px;
+    align-items:center;
+  }
+  .ticker .t-item{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+  .ticker .t-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--brass-light);
+  }
+  .ticker .t-value{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:22px;
+    font-weight:500;
+    display:flex;
+    align-items:baseline;
+    gap:7px;
+  }
+  .ticker .t-delta{
+    font-size:12px;
+  }
+  .t-delta.up{ color:#C97B6C; }
+  .t-delta.down{ color:#7FB3A6; }
+  .ticker .t-flag{
+    margin-left:auto;
+    align-self:center;
+  }
+
+  /* ---------- section shared ---------- */
+  section{
+    padding:64px 0;
+    border-bottom:1px solid var(--paper-line);
+  }
+  .section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:14px;
+    margin-bottom:34px;
+  }
+  .section-head h2{
+    font-size:clamp(26px, 3.4vw, 36px);
+  }
+  .section-note{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--slate);
+    max-width:34ch;
+    text-align:right;
+  }
+
+  /* ---------- indicators table ---------- */
+  .ledger-table{
+    width:100%;
+    border-collapse:collapse;
+  }
+  .ledger-table thead th{
+    text-align:left;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.07em;
+    text-transform:uppercase;
+    color:var(--slate);
+    padding:0 0 12px;
+    border-bottom:1px solid var(--ink);
+    font-weight:500;
+  }
+  .ledger-table thead th.num{ text-align:right; }
+  .ledger-table tbody td{
+    padding:16px 0;
+    border-bottom:1px solid var(--paper-line);
+    vertical-align:middle;
+  }
+  .ledger-table tbody tr:last-child td{ border-bottom:1px solid var(--ink); }
+  .metric-name{
+    font-family:'Spectral', serif;
+    font-size:16px;
+    font-weight:500;
+  }
+  .metric-sub{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--slate);
+    margin-top:2px;
+  }
+  .num-cell{
+    text-align:right;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:15px;
+  }
+  .trend{
+    text-align:right;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+  }
+  .trend.up{ color:var(--rust); }
+  .trend.down{ color:var(--verdigris); }
+  .trend.flat{ color:var(--slate); }
+
+  /* ---------- risks ---------- */
+  .risks-grid{
+    display:flex;
+    flex-direction:column;
+  }
+  .risk-row{
+    display:grid;
+    grid-template-columns:64px 1fr;
+    gap:22px;
+    padding:30px 0;
+    border-top:1px solid var(--paper-line);
+  }
+  .risk-row:first-child{ border-top:1px solid var(--ink); }
+  .risk-mark{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--brass);
+    padding-top:4px;
+  }
+  .risk-title{
+    font-size:21px;
+    margin-bottom:8px;
+  }
+  .risk-body{
+    color:var(--ink-soft);
+    max-width:68ch;
+    font-size:15.5px;
+  }
+  .watch-tag{
+    display:inline-block;
+    margin-top:12px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.07em;
+    text-transform:uppercase;
+    color:var(--rust);
+  }
+  .watch-tag::before{
+    content:"▲ ";
+  }
+
+  /* ---------- explainers ---------- */
+  .explain-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:1px;
+    background:var(--paper-line);
+    border:1px solid var(--paper-line);
+  }
+  .explain-card{
+    background:var(--paper);
+    padding:26px;
+  }
+  .explain-card h3{
+    font-size:17px;
+    margin-bottom:10px;
+  }
+  .explain-card p{
+    font-size:14.5px;
+    color:var(--ink-soft);
+    margin:0;
+  }
+
+  /* ---------- methodology ---------- */
+  .method-box{
+    background:var(--paper-deep);
+    border:1px solid var(--paper-line);
+    border-left:3px solid var(--rust);
+    padding:24px 26px;
+    margin-bottom:28px;
+  }
+  .method-box p{ margin:0 0 10px; font-size:14.5px; }
+  .method-box p:last-child{ margin-bottom:0; }
+  .sources-list{
+    list-style:none;
+    padding:0;
+    margin:0;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px 30px;
+  }
+  .sources-list li{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    border-bottom:1px dotted var(--paper-line);
+    padding-bottom:9px;
+    color:var(--ink-soft);
+  }
+
+  /* ---------- footer ---------- */
+  footer{
+    padding:34px 0 50px;
+  }
+  footer .wrap{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+  .foot-mark{
+    font-family:'Spectral', serif;
+    font-weight:600;
+    font-size:15px;
+  }
+  .foot-meta{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--slate);
+    text-align:right;
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 720px){
+    .sitenav{ display:none; }
+    .section-head{ flex-direction:column; align-items:flex-start; }
+    .section-note{ text-align:left; }
+    .risk-row{ grid-template-columns:36px 1fr; }
+    .explain-grid{ grid-template-columns:1fr; }
+    .sources-list{ grid-template-columns:1fr; }
+    .ticker .t-flag{ margin-left:0; }
+  }
+
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <div class="brandblock">
+      <div class="brandmark">U.S. <span class="rule">/</span> Lending Ledger</div>
+      <div class="brandsub">field notes on real estate credit markets</div>
+    </div>
+    <nav class="sitenav">
+      <a href="#wall">Maturity Wall</a>
+      <a href="#indicators">Indicators</a>
+      <a href="#risks">Risks</a>
+      <a href="#methodology">Methodology</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" id="wall" style="padding-bottom:0;">
+  <div class="wrap">
+    <div class="eyebrow">VOL. 2026 · NO. 1<span class="line"></span>UPDATED — ADD DATE</div>
+    <h1>The wall is coming due.</h1>
+    <p class="sub">A large share of commercial real estate debt was written when money was nearly free. Much of it is now reaching maturity into a market where it isn't. This page tracks where that debt sits, who's carrying it, and where the pressure is likely to surface first.</p>
+    <div class="flagrow"><span class="tag-illustrative">Illustrative data — replace before publishing</span></div>
+
+    <div class="chartblock">
+      <div class="chart-head">
+        <div class="chart-title">CRE loan maturities by year, by property type</div>
+        <div class="chart-units">$ billions, placeholder figures</div>
+      </div>
+      <div class="chart-svg-wrap">
+        <svg id="wallchart" viewBox="0 0 760 320" width="100%" role="img" aria-label="Stacked bar chart of commercial real estate loan maturities from 2025 to 2029, broken out by office, multifamily, industrial and retail, and other property types.">
+          <!-- baseline -->
+          <line x1="50" y1="270" x2="740" y2="270" stroke="#1B2229" stroke-width="1"></line>
+
+          <!-- gridlines -->
+          <line x1="50" y1="210" x2="740" y2="210" stroke="#1B2229" stroke-opacity="0.10" stroke-width="1"></line>
+          <line x1="50" y1="150" x2="740" y2="150" stroke="#1B2229" stroke-opacity="0.10" stroke-width="1"></line>
+          <line x1="50" y1="90"  x2="740" y2="90"  stroke="#1B2229" stroke-opacity="0.10" stroke-width="1"></line>
+
+          <!-- bars: x positions for 5 years, width 90, gap ~50 -->
+          <!-- scale: 1 unit = 0.6px height, baseline y=270 -->
+
+          <!-- 2025 total 330 -->
+          <g transform="translate(70,0)">
+            <rect class="bar-seg" x="0" y="216" width="90" height="54" fill="#A87C3E" style="animation-delay:.02s; transform-origin: 0px 270px;"></rect>
+            <rect class="bar-seg" x="0" y="138" width="90" height="78" fill="#3F6E64" style="animation-delay:.08s; transform-origin: 0px 270px;"></rect>
+            <rect class="bar-seg" x="0" y="96"  width="90" height="42" fill="#56646C" style="animation-delay:.14s; transform-origin: 0px 270px;"></rect>
+            <rect class="bar-seg" x="0" y="72"  width="90" height="24" fill="#C9A66B" style="animation-delay:.20s; transform-origin: 0px 270px;"></rect>
+            <text x="45" y="290" text-anchor="middle" class="mono" font-size="11" fill="#56646C">2025</text>
+            <text x="45" y="60" text-anchor="middle" class="mono" font-size="11" fill="#1B2229">$330B</text>
+          </g>
+
+          <!-- 2026 total 390 -->
+          <g transform="translate(210,0)">
+            <rect class="bar-seg" x="0" y="204" width="90" height="66" fill="#A87C3E" style="animation-delay:.05s; transform-origin: 0px 270px;"></rect>
+            <rect class="bar-seg" x="0" y="114" width="90" height="90" fill="#3F6E64" style="animation-delay:.11s; transform-origin: 0px 270px;"></rect>
+            <rect class="bar-seg" x="0" y="63"  width="90" height="51" fill="#56646C" style="animation-delay:.17s; transform-origin: 0px 270px;"></rect>
+            <rect class="bar-seg" x="0" y="36"  width="90" height="27" fill="#C9A66B" style="animation-delay:.23s; transform-origin: 0px 270px;"></rect>
+            <text x="45" y="290" text-anchor="middle" class="mono" font-size="11" fill="#56646C">2026</text>
+            <text x="45" y="24" text-anchor="middle" class="mono" font-size="11" fill="#1B2229">$390B</text>
+          </g>
+
+          <!-- 2027 total 357 -->
+          <g transform="translate(350,0)">
+            <rect class="bar-seg" x="0" y="213" width="90" height="57" fill="#A87C3E" style="animation-delay:.08s; transform-origin: 0px 270px;"></rect>
+            <rect class="bar-seg" x="0" y="129" width="90" height="84" fill="#3F6E64" style="animation-delay:.14s; transform-origin: 0px 270px;"></rect>
+            <rect class="bar-seg" x="0" y="81"  width="90" height="48" fill="#56646C" style="animation-delay:.20s; transform-origin: 0px 270px;"></rect>
+            <rect class="bar-seg" x="0" y="56"  width="90" height="25" fill="#C9A66B" style="animation-delay:.26s; transform-origin: 0px 270px;"></rect>
+            <text x="45" y="290" text-anchor="middle" class="mono" font-size="11" fill="#56646C">2027</text>
+            <text x="45" y="44" text-anchor="middle" class="mono" font-size="11" fill="#1B2229">$357B</text>
+          </g>
+
+          <!-- 2028 total 313 -->
+          <g transform="translate(490,0)">
+            <rect class="bar-seg" x="0" y="222" width="90" height="48" fill="#A87C3E" style="animation-delay:.11s; transform-origin: 0px 270px;"></rect>
+            <rect class="bar-seg" x="0" y="150" width="90" height="72" fill="#3F6E64" style="animation-delay:.17s; transform-origin: 0px 270px;"></rect>
+            <rect class="bar-seg" x="0" y="105" width="90" height="45" fill="#56646C" style="animation-delay:.23s; transform-origin: 0px 270px;"></rect>
+            <rect class="bar-seg" x="0" y="82"  width="90" height="23" fill="#C9A66B" style="animation-delay:.29s; transform-origin: 0px 270px;"></rect>
+            <text x="45" y="290" text-anchor="middle" class="mono" font-size="11" fill="#56646C">2028</text>
+            <text x="45" y="70" text-anchor="middle" class="mono" font-size="11" fill="#1B2229">$313B</text>
+          </g>
+
+          <!-- 2029 total 270 -->
+          <g transform="translate(630,0)">
+            <rect class="bar-seg" x="0" y="228" width="90" height="42" fill="#A87C3E" style="animation-delay:.14s; transform-origin: 0px 270px;"></rect>
+            <rect class="bar-seg" x="0" y="168" width="90" height="60" fill="#3F6E64" style="animation-delay:.20s; transform-origin: 0px 270px;"></rect>
+            <rect class="bar-seg" x="0" y="129" width="90" height="39" fill="#56646C" style="animation-delay:.26s; transform-origin: 0px 270px;"></rect>
+            <rect class="bar-seg" x="0" y="108" width="90" height="21" fill="#C9A66B" style="animation-delay:.32s; transform-origin: 0px 270px;"></rect>
+            <text x="45" y="290" text-anchor="middle" class="mono" font-size="11" fill="#56646C">2029</text>
+            <text x="45" y="96" text-anchor="middle" class="mono" font-size="11" fill="#1B2229">$270B</text>
+          </g>
+
+        </svg>
+      </div>
+      <div class="legend">
+        <span class="item"><span class="swatch" style="background:#A87C3E"></span>Office</span>
+        <span class="item"><span class="swatch" style="background:#3F6E64"></span>Multifamily</span>
+        <span class="item"><span class="swatch" style="background:#56646C"></span>Industrial &amp; retail</span>
+        <span class="item"><span class="swatch" style="background:#C9A66B"></span>Other</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ticker">
+  <div class="wrap">
+    <div class="t-item">
+      <div class="t-label">30-yr fixed</div>
+      <div class="t-value">6.4<span style="font-size:14px">%</span><span class="t-delta down">▼ 0.1</span></div>
+    </div>
+    <div class="t-item">
+      <div class="t-label">10-yr treasury</div>
+      <div class="t-value">4.2<span style="font-size:14px">%</span><span class="t-delta up">▲ 0.05</span></div>
+    </div>
+    <div class="t-item">
+      <div class="t-label">SOFR</div>
+      <div class="t-value">4.3<span style="font-size:14px">%</span><span class="t-delta down">▼ 0.02</span></div>
+    </div>
+    <div class="t-item">
+      <div class="t-label">CRE cap rate, avg</div>
+      <div class="t-value">7.1<span style="font-size:14px">%</span><span class="t-delta up">▲ 0.1</span></div>
+    </div>
+    <div class="t-flag"><span class="tag-illustrative" style="border-color:var(--brass-light); color:var(--brass-light); background:transparent;">Placeholder rates</span></div>
+  </div>
+</div>
+
+<section id="indicators">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Key indicators</h2>
+      <div class="section-note">A short list, kept current rather than comprehensive. Each row should be sourced and dated when this goes live.</div>
+    </div>
+    <table class="ledger-table">
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th class="num">Latest</th>
+          <th class="num">Prior period</th>
+          <th class="num">Trend</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><div class="metric-name">Mortgage originations, purchase</div><div class="metric-sub">MBA weekly index</div></td>
+          <td class="num-cell">142.0</td>
+          <td class="num-cell">138.5</td>
+          <td class="trend up">▲ 2.5%</td>
+        </tr>
+        <tr>
+          <td><div class="metric-name">Mortgage originations, refinance</div><div class="metric-sub">MBA weekly index</div></td>
+          <td class="num-cell">410.2</td>
+          <td class="num-cell">455.7</td>
+          <td class="trend down">▼ 10.0%</td>
+        </tr>
+        <tr>
+          <td><div class="metric-name">CMBS delinquency rate</div><div class="metric-sub">Trepp, all property types</div></td>
+          <td class="num-cell">6.8%</td>
+          <td class="num-cell">6.1%</td>
+          <td class="trend up">▲ 0.7 pts</td>
+        </tr>
+        <tr>
+          <td><div class="metric-name">Office delinquency rate</div><div class="metric-sub">Trepp, CMBS office subset</div></td>
+          <td class="num-cell">11.4%</td>
+          <td class="num-cell">9.9%</td>
+          <td class="trend up">▲ 1.5 pts</td>
+        </tr>
+        <tr>
+          <td><div class="metric-name">Bank share of CRE originations</div><div class="metric-sub">Fed flow of funds, est.</div></td>
+          <td class="num-cell">48%</td>
+          <td class="num-cell">53%</td>
+          <td class="trend down">▼ 5 pts</td>
+        </tr>
+        <tr>
+          <td><div class="metric-name">Office vacancy rate, national avg</div><div class="metric-sub">CBRE / Moody's, est.</div></td>
+          <td class="num-cell">19.8%</td>
+          <td class="num-cell">19.2%</td>
+          <td class="trend up">▲ 0.6 pts</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="risks">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>What could go wrong</h2>
+      <div class="section-note">Six places to watch, in no particular order of likelihood.</div>
+    </div>
+
+    <div class="risks-grid">
+      <div class="risk-row">
+        <div class="risk-mark">§ 1</div>
+        <div>
+          <h3 class="risk-title">The maturity wall</h3>
+          <p class="risk-body">A large volume of CRE loans were written during 2021–2022, when borrowing costs were near record lows. Many of those loans now need to be refinanced at rates several points higher, which can erase or invert the borrower's equity position even on a building with stable occupancy.</p>
+          <span class="watch-tag">Watch: refinancing volume vs. payoff volume</span>
+        </div>
+      </div>
+
+      <div class="risk-row">
+        <div class="risk-mark">§ 2</div>
+        <div>
+          <h3 class="risk-title">Office, still underwater</h3>
+          <p class="risk-body">Structurally elevated vacancy from hybrid work means a meaningful share of office collateral is worth less than its loan balance. Lenders have so far mostly extended rather than foreclosed, which keeps losses off the books but doesn't resolve them.</p>
+          <span class="watch-tag">Watch: extension rates vs. realized losses</span>
+        </div>
+      </div>
+
+      <div class="risk-row">
+        <div class="risk-mark">§ 3</div>
+        <div>
+          <h3 class="risk-title">Regional bank concentration</h3>
+          <p class="risk-body">Smaller and regional banks hold a disproportionate share of CRE loans relative to their capital base compared with large, diversified banks. A sector-specific shock — office stress, for instance — lands harder on institutions with less room to absorb it.</p>
+          <span class="watch-tag">Watch: CRE-to-capital ratios by bank tier</span>
+        </div>
+      </div>
+
+      <div class="risk-row">
+        <div class="risk-mark">§ 4</div>
+        <div>
+          <h3 class="risk-title">Private credit fills the gap</h3>
+          <p class="risk-body">As banks pulled back from CRE lending, private credit and debt funds stepped in. That capital is less regulated and less transparent than bank lending, which makes it harder to see stress building until it's already visible in the market.</p>
+          <span class="watch-tag">Watch: non-bank share of new originations</span>
+        </div>
+      </div>
+
+      <div class="risk-row">
+        <div class="risk-mark">§ 5</div>
+        <div>
+          <h3 class="risk-title">Multifamily expense pressure</h3>
+          <p class="risk-body">Insurance premiums and property taxes have risen sharply in many markets. That squeezes net operating income and debt service coverage even where occupancy is healthy, a risk that doesn't show up if you're only watching vacancy.</p>
+          <span class="watch-tag">Watch: insurance cost per unit, by region</span>
+        </div>
+      </div>
+
+      <div class="risk-row">
+        <div class="risk-mark">§ 6</div>
+        <div>
+          <h3 class="risk-title">The lock-in effect</h3>
+          <p class="risk-body">Homeowners sitting on mortgages well below current rates have little reason to sell. That has suppressed existing-home turnover and inventory, which distorts what "normal" looks like in residential lending data.</p>
+          <span class="watch-tag">Watch: existing-home turnover rate</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <h2>How the money actually moves</h2>
+      <div class="section-note">Short explainers for terms that get used loosely.</div>
+    </div>
+    <div class="explain-grid">
+      <div class="explain-card">
+        <h3>Why the Fed doesn't set your mortgage rate</h3>
+        <p>Mortgage rates track the 10-year Treasury yield plus a spread, not the Fed funds rate directly. The spread widens when investors see more risk or uncertainty in mortgage-backed securities, which is why mortgage rates can rise even when the Fed cuts.</p>
+      </div>
+      <div class="explain-card">
+        <h3>"Extend and pretend," defined</h3>
+        <p>When a loan matures but the borrower can't refinance at current rates, a lender can extend the maturity rather than force a sale or foreclosure. It delays recognizing a loss, which can be reasonable case by case, but can also mask the true scale of distress.</p>
+      </div>
+      <div class="explain-card">
+        <h3>Bank vs. non-bank, in practice</h3>
+        <p>Banks lend against regulated capital requirements, which limits how much risk they can carry. Private credit funds answer mostly to their own investors. Same loan, very different constraints on how much leverage and risk sit behind it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="methodology">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Methodology &amp; sources</h2>
+    </div>
+    <div class="method-box">
+      <p><strong>Every figure on this page is a placeholder.</strong> This site was built as a structural demo — the chart, the rate strip, and the indicator table are wired up and ready, but the numbers in them are illustrative, not live data.</p>
+      <p>Before publishing, pull current figures from primary sources and update the "last updated" stamp in the footer. Treat anything not sourced below as unverified.</p>
+    </div>
+    <ul class="sources-list">
+      <li>Freddie Mac — Primary Mortgage Market Survey</li>
+      <li>Mortgage Bankers Association — Weekly Applications Survey</li>
+      <li>Trepp — CMBS delinquency &amp; maturity data</li>
+      <li>Federal Reserve — H.8 release, bank credit data</li>
+      <li>Federal Reserve — Senior Loan Officer Opinion Survey</li>
+      <li>Federal Reserve — Flow of Funds (Z.1)</li>
+      <li>CBRE / Moody's — office vacancy tracking</li>
+      <li>U.S. Treasury — daily yield curve rates</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-mark">U.S. / Lending Ledger</div>
+    <div class="foot-meta">
+      Built as a working demo — not investment advice.<br>
+      Last updated: <span class="tag-illustrative" style="font-size:10px;">add date</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Re-trigger the bar-grow animation on load (in case of bfcache reload)
+  document.addEventListener('DOMContentLoaded', function () {
+    var bars = document.querySelectorAll('.bar-seg');
+    bars.forEach(function (b) {
+      b.style.animationPlayState = 'running';
+    });
+  });
+</script>
+
+</body>
+</html>
